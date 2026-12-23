@@ -7,7 +7,7 @@
 [![Text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-**Paper, figures and an interactive demo:** <https://aderovick.github.io/panel-linkage-uncertainty/>
+**Paper, figures and an interactive demo:** <https://aderovick.github.io/panel-linkage-uncertainty/> · [PDF](https://aderovick.github.io/panel-linkage-uncertainty/paper.pdf)
 
 Victor Odhiambo · independent statistician, Nanyuki, Kenya · working paper, 23 December 2026
 
@@ -101,9 +101,11 @@ post.row_free_prob.round(3)             # grandmother left: 1.0
 
 ```bash
 python experiments/run_study.py --reps 300 --workers 8   # resumable checkpoint
-python -m pip install -e ".[site]"                       # markdown, for the site build
-python experiments/build_site.py                         # paper and website into docs/
+python -m pip install -e ".[site]"                       # markdown and pypdf, for the site build
+python experiments/build_site.py                         # paper, PDF and website into docs/
 ```
+
+The PDF (`docs/paper.pdf`) is printed from the paper page by `experiments/build_pdf.py`, which needs Edge or Chrome and a network connection for MathJax. Pass `--no-pdf` to `build_site.py` to skip it.
 
 The study writes `results/summary.csv`, `results/summary_tables.md`, `results/key_numbers.json`, `results/diagnostics_summary.csv`, `results/calibration.csv` and the figures in `figures/`. Seeds are fixed with `numpy.random.SeedSequence` and the population is rebuilt deterministically, so a rerun reproduces every number. The published run (1,800 replicates) took 107 minutes on nine worker processes.
 
@@ -112,7 +114,7 @@ The study writes `results/summary.csv`, `results/summary_tables.md`, `results/ke
 ```
 src/linkflow/        the package
 tests/               brute-force checks of the exact algorithms and the joint sampler
-experiments/         run_study.py (Monte Carlo study), smoke_test.py, build_site.py
+experiments/         run_study.py (Monte Carlo study), smoke_test.py, build_site.py, build_pdf.py
 results/             replicate-level results and summaries from the published run
 figures/             figures used in the paper and on the website
 paper/paper.md       the working paper (rendered at the project website)

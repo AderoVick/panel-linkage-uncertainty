@@ -1,11 +1,13 @@
 """Build the GitHub Pages site in docs/ from the study's outputs.
 
-    python experiments/build_site.py
+    python experiments/build_site.py            # site and docs/paper.pdf
+    python experiments/build_site.py --no-pdf   # site only
 
 Reads results/ (written by run_study.py), figures/, paper/paper.md and the
 templates in site/, and writes docs/.  Every number on the site comes from
 results/, so the site cannot drift from the study.  Requires the optional
-``markdown`` package (``pip install -e ".[site]"``).
+``markdown`` package (``pip install -e ".[site]"``).  The PDF is printed by
+experiments/build_pdf.py with Edge or Chrome.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import html
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -186,6 +189,14 @@ def main() -> None:
     paper = fill((SITE / "paper.template.html").read_text(encoding="utf-8"), values_paper)
     (DOCS / "paper.html").write_text(paper, encoding="utf-8", newline="\n")
     print("site written to", DOCS)
+
+    if "--no-pdf" not in sys.argv:
+        from build_pdf import print_pdf  # same folder; needs Edge or Chrome
+
+        try:
+            print("PDF written to", print_pdf(DOCS / "paper.html", DOCS / "paper.pdf"))
+        except Exception as err:  # the HTML site is still complete without it
+            print(f"warning: PDF not built ({err}); docs/paper.pdf is missing", file=sys.stderr)
 
 
 if __name__ == "__main__":

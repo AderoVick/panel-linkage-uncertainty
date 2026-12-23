@@ -20,7 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
-site = ["markdown>=3.5"]
+site = ["markdown>=3.5", "pypdf>=4"]
 
 [project.urls]
 Homepage = "https://aderovick.github.io/panel-linkage-uncertainty/"
