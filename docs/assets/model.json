@@ -1,0 +1,91 @@
+{
+ "default": "banded-heavy",
+ "scenarios": {
+  "banded-heavy": {
+   "label": "No names, 5-year age bands, heavy heaping",
+   "banded": true,
+   "log_rho": 6932,
+   "weights": {
+    "sex": [
+     763,
+     -4234
+    ],
+    "age": [
+     2133,
+     -374,
+     -1557,
+     -10242
+    ],
+    "rel": [
+     1238,
+     -2807
+    ]
+   }
+  },
+  "puf-heavy": {
+   "label": "No names, single-year age, heavy heaping",
+   "banded": false,
+   "log_rho": 6998,
+   "weights": {
+    "sex": [
+     760,
+     -4211
+    ],
+    "age": [
+     3302,
+     826,
+     -1115,
+     -2634,
+     -10257
+    ],
+    "rel": [
+     1251,
+     -2881
+    ]
+   }
+  },
+  "banded-light": {
+   "label": "No names, 5-year age bands, light heaping",
+   "banded": true,
+   "log_rho": 6857,
+   "weights": {
+    "sex": [
+     757,
+     -4174
+    ],
+    "age": [
+     2153,
+     -517,
+     -1801,
+     -10244
+    ],
+    "rel": [
+     1238,
+     -2830
+    ]
+   }
+  },
+  "puf-light": {
+   "label": "No names, single-year age, light heaping",
+   "banded": false,
+   "log_rho": 6936,
+   "weights": {
+    "sex": [
+     757,
+     -4383
+    ],
+    "age": [
+     3513,
+     755,
+     -1984,
+     -3893,
+     -10256
+    ],
+    "rel": [
+     1232,
+     -2819
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linkflow"
+version = "1.0.0"
+description = "Exact record-linkage ambiguity and a joint linkage-and-transition model for gross flows from panel household surveys"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Victor Odhiambo" }]
+keywords = ["record linkage", "survey statistics", "gross flows", "bipartite matching", "Bayesian inference"]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+site = ["markdown>=3.5"]
+
+[project.urls]
+Homepage = "https://aderovick.github.io/panel-linkage-uncertainty/"
+Source = "https://github.com/AderoVick/panel-linkage-uncertainty"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"

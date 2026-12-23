@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paper: record-linkage ambiguity and labour-force gross flows | Victor Odhiambo</title>
+  <meta name="description" content="Rotating panel household surveys estimate gross labour-force flows by linking each person&#x27;s record at one quarter to the same person&#x27;s record at the next. When names are withheld or ages are released only in bands, the link has to be made from sex, age and relationship to the household head. Inside ">
+  <meta name="author" content="Victor Odhiambo">
+  <link rel="canonical" href="https://aderovick.github.io/panel-linkage-uncertainty/paper.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When the best match is not unique: record-linkage ambiguity and labour-force gross flows">
+  <meta property="og:url" content="https://aderovick.github.io/panel-linkage-uncertainty/paper.html">
+  <meta property="og:image" content="https://aderovick.github.io/panel-linkage-uncertainty/figures/fig1_example_household.png">
+  <meta name="citation_title" content="When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys">
+  <meta name="citation_author" content="Odhiambo, Victor">
+  <meta name="citation_publication_date" content="2026/12/23">
+  <meta name="citation_technical_report_institution" content="AderoVick working papers">
+  <link rel="icon" href="https://aderovick.github.io/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script>
+    window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+<nav class="top" aria-label="Site">
+  <div class="wide">
+    <a href="https://aderovick.github.io/">AderoVick · Victor Odhiambo</a>
+    <div class="links"><a href="./">Overview</a><a href="./#demo">Demo</a><a href="https://github.com/AderoVick/panel-linkage-uncertainty">Code</a></div>
+  </div>
+</nav>
+<main class="wrap">
+  <article class="paper-body">
+<h1 id="when-the-best-match-is-not-unique-record-linkage-ambiguity-and-labour-force-gross-flows-in-panel-household-surveys">When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys</h1>
+<p><strong>Victor Odhiambo</strong> · independent statistician, Nanyuki, Kenya · <a href="https://aderovick.github.io/portfolio/">aderovick.github.io/portfolio</a> · working paper, 23 December 2026</p>
+<p>Code, data-generating process and every number in this paper: <a href="https://github.com/AderoVick/panel-linkage-uncertainty">https://github.com/AderoVick/panel-linkage-uncertainty</a></p>
+<h2 id="abstract">Abstract</h2>
+<p>Rotating panel household surveys estimate gross labour-force flows by linking each person's record at one quarter to the same person's record at the next. When names are withheld or ages are released only in bands, the link has to be made from sex, age and relationship to the household head. Inside one household these fields often fail to tell people apart: twins, brothers in the same five-year age band and heaped ages all create several equally good matchings. Standard practice keeps one minimum-cost matching and breaks ties silently.</p>
+<p>This paper treats each household as a small linkage block and characterises its ambiguity exactly. Forced and possible links are found in polynomial time from the dual of the assignment problem and the strongly connected components of its equality subgraph. A subset dynamic programme counts every optimal matching, draws from them uniformly, and gives the exact Gibbs posterior over all partial matchings implied by a Fellegi–Sunter score.</p>
+<p>In a simulation with 300 replicates of each of six identifier scenarios, each a two-stage sample of 2,304 households, about 23% of households have more than one minimum-cost matching when ages are released in five-year bands, and 5.4–5.8% of working-age people have a link that differs between them. Breaking these ties at random overstates churn by 9.5–9.9%, and nominal 95% intervals cover the truth in 39–40% of replicates. Multiple imputation of the links from the identifier-only posterior widens the intervals but leaves the bias almost unchanged (+9.8% to +10.0%, coverage 42%). A joint model that draws the links together with the transition matrices removes the bias (+0.1% to +0.3%) and restores nominal coverage (95–96%), and it does so even with a single pooled transition matrix.</p>
+<p><strong>Keywords:</strong> record linkage; panel surveys; gross flows; assignment problem; Bayesian data augmentation; multiple imputation; survey sampling.</p>
+<h2 id="1-introduction">1. Introduction</h2>
+<p>Quarterly labour-force surveys in many countries interview the same dwellings in consecutive quarters. The overlap gives gross flows: the share of employed people who become unemployed (the exit rate \(p_{EU}\)), the share of unemployed people who find work (\(p_{UE}\)), and the share of the working-age population whose state changes (churn). Gross flows are among the most informative labour-market statistics, and among the most fragile. Abowd and Zellner (1985) showed how classification error in the survey response inflates measured churn. This paper studies a second, less visible source of error, the link between the two records of the same person.</p>
+<p>Inside a dwelling the link is usually made from roster information: sex, age, relationship to the head and, in internal files, first name. Public-use files often drop names and band ages into five-year groups to protect respondents. The information then often fails to separate people. Two brothers aged 21 and 23 fall in the same band with the same sex and relationship, and so do twins, and so do two adults whose ages are both reported as 30. A minimum-cost assignment still returns one answer, but which brother is linked to which record is decided by the solver's internal order. Nothing in the output says that the choice was arbitrary.</p>
+<p>Linkage error biases analyses of linked data, typically toward independence between the linked variables (Neter, Maynes and Ramanathan 1965; Scheuren and Winkler 1993; Lahiri and Larsen 2005; Chambers 2009). For gross flows the consequence is concrete. Linking a person to the wrong household member pairs their wave-1 state with someone else's wave-2 state, so measured churn rises and staying rates fall. Bayesian approaches treat the links as unknown parameters (Tancredi and Liseo 2011; Sadinle 2017; Steorts, Hall and Fienberg 2016), and Gutman, Afendulis and Zaslavsky (2013) model the links jointly with the outcome of interest.</p>
+<p>This paper makes four contributions.</p>
+<ol>
+<li><strong>Exact characterisation of within-household ambiguity.</strong> For each household block it computes the set of <em>forced</em> links (present in every minimum-cost matching) and <em>possible</em> links (present in at least one) in polynomial time. It also counts the optimal matchings exactly and samples them uniformly.</li>
+<li><strong>Exact posterior sampling for small blocks.</strong> A sum-product version of the same subset programme gives the exact Gibbs posterior over partial matchings implied by a Fellegi–Sunter score, its link marginals and an exact sampler.</li>
+<li><strong>Evidence on what multiple imputation of the links can and cannot do.</strong> Propagating linkage uncertainty with draws from the identifier-only posterior widens intervals but leaves the attenuation bias in place.</li>
+<li><strong>A joint model that removes the bias.</strong> Drawing links and transition matrices together removes the bias, and an open, tested implementation is provided.</li>
+</ol>
+<h2 id="2-setting-and-notation">2. Setting and notation</h2>
+<p>A household \(h\) has \(n_1\) roster records at wave 1 (rows \(i\)) and \(n_2\) at wave 2 (columns \(j\)). Because people leave and enter, the true correspondence is a <em>partial matching</em> \(M\): a set of row–column pairs in which every row and every column appears at most once. Unmatched rows are leavers and unmatched columns are entrants. Linkage is done household by household, because the panel follows dwellings and households are small.</p>
+<p>For each pair the analyst observes a comparison vector \(\gamma_{ij}\) with a level for each field:</p>
+<ul>
+<li>sex: agree or disagree;</li>
+<li>age: five levels for single-year age, four for five-year bands, from exact agreement allowing one birthday up to a large discrepancy;</li>
+<li>relationship to the head: agree or disagree;</li>
+<li>first name, when released: agree or disagree.</li>
+</ul>
+<p>Under conditional independence the Fellegi–Sunter (1969) log-likelihood ratio of a pair is \(\sum_f \log\{m_f(\gamma_{ijf})/u_f(\gamma_{ijf})\}\), with \(m\) and \(u\) the level probabilities among true links and among non-links.</p>
+<p><strong>Prior over partial matchings.</strong> Suppose each wave-1 member stays with probability \(\pi\), independently, and the household gains a Poisson(\(\lambda\)) number of entrants, placed at random positions in the wave-2 roster. For a matching with \(k\) links,</p>
+<p>\[
+P(M, n_2 \mid n_1) = \pi^{k}(1-\pi)^{n_1-k}\, e^{-\lambda}\frac{\lambda^{n_2-k}}{(n_2-k)!}\cdot\frac{(n_2-k)!}{n_2!}
+\;\propto\; \rho^{k}, \qquad \rho = \frac{\pi}{(1-\pi)\lambda},
+\]</p>
+<p>because the factorials cancel. The posterior over partial matchings is therefore a Gibbs distribution,</p>
+<p>\[
+P(M \mid \gamma) \propto \prod_{(i,j)\in M} \exp\{-c_{ij}\}, \qquad
+c_{ij} = -\Big[\log\rho + \sum_f \log\frac{m_f(\gamma_{ijf})}{u_f(\gamma_{ijf})}\Big],
+\]</p>
+<p>and the maximum a posteriori linkage is a minimum-cost partial matching. Costs are stored as integers in milli-nats, so that ties are exact rather than an artefact of floating-point rounding.</p>
+<h2 id="3-exact-characterisation-of-ambiguity">3. Exact characterisation of ambiguity</h2>
+<p><strong>Forced and possible links in polynomial time.</strong> Add a dummy column for each row and a dummy row for each column, so that "unlinked" becomes an assignment to a dummy. The minimum-cost partial matching is then a square assignment problem, solved with the shortest-augmenting-path algorithm (Kuhn 1955; Crouse 2016). Optimal dual potentials are obtained from Bellman–Ford shortest paths on the residual graph. The <em>equality subgraph</em> keeps the edges whose reduced cost is zero. An edge belongs to some minimum-cost matching exactly when it is in the computed matching or lies on an alternating cycle of the equality subgraph. Orienting matched edges one way and unmatched edges the other, this means the edge joins two vertices of the same strongly connected component (Régin 1994; Tassa 2012). A link is <em>forced</em> when it is the only possible edge at its row. The procedure is polynomial and works for blocks of any size.</p>
+<p><strong>Counting and sampling.</strong> Counting all perfect matchings is #P-complete in general (Valiant 1979), but household blocks are small. A dynamic programme over rows whose state is the set of columns already used computes the minimum total cost and, in the \((\min,+)\) semiring with multiplicities, the exact number of optimal matchings. It runs in \(O(n_1 n_2 2^{\min(n_1,n_2)})\) time. A backward pass gives, for every link, the number of optimal matchings that contain it, and backward sampling draws optimal matchings uniformly. Replacing \((\min,+)\) by \((+,\times)\) on the weights \(e^{-c_{ij}}\) gives the partition function, exact link marginals and an exact sampler for the Gibbs posterior above. Households with up to 150,000 partial matchings are enumerated directly. Both routes are checked against brute-force enumeration in the test suite.</p>
+<p><img alt="Figure 1. Forced and possible links in an illustrative household with ages in five-year bands. The two sons fall in the same band, so two minimum-cost matchings exist and each son's link has posterior probability 0.50. The exit of the head's mother and the birth of a grandchild are forced." src="figures/fig1_example_household.png" /></p>
+<h2 id="4-estimating-gross-flows">4. Estimating gross flows</h2>
+<p>Every parameter is a ratio of weighted totals over linked working-age persons (aged 15–64 at wave 1). For example,</p>
+<p>\[
+\hat p_{EU} = \frac{\sum_i w_i\,\mathbb{1}[s_{1i}=E,\ s_{2,M(i)}=U]}{\sum_i w_i\,\mathbb{1}[s_{1i}=E]},
+\]</p>
+<p>where \(M(i)\) is the record linked to \(i\) and \(w_i\) the design weight. Churn is the weighted share of linked working-age persons whose state differs between waves. Variances use Taylor linearisation with the ultimate-cluster approximation within strata (Wolter 2007). When a method produces \(L\) plausible linkages, the estimates are combined with Rubin's (1987) rules and the Barnard and Rubin (1999) small-sample degrees of freedom.</p>
+<h2 id="5-linkage-methods-compared">5. Linkage methods compared</h2>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle</td>
+<td>True links: the benchmark, unavailable in practice.</td>
+</tr>
+<tr>
+<td>Assignment, roster order</td>
+<td>One minimum-cost matching from the assignment solver with records in roster order: the default an analyst gets.</td>
+</tr>
+<tr>
+<td>Assignment, random tie-break</td>
+<td>The same after shuffling the records, so that ties are broken at random.</td>
+</tr>
+<tr>
+<td>Forced links only</td>
+<td>Keeps only persons whose status (link or non-link) is the same in every minimum-cost matching.</td>
+</tr>
+<tr>
+<td>MI over tied optima</td>
+<td>\(L=20\) minimum-cost matchings drawn uniformly and exactly. Propagates tie ambiguity only.</td>
+</tr>
+<tr>
+<td>MI, identifier posterior</td>
+<td>\(L=20\) draws from the exact Gibbs posterior over all partial matchings. Propagates all uncertainty the identifiers can see.</td>
+</tr>
+<tr>
+<td>MI, joint model</td>
+<td>\(L=20\) draws of the links from the joint model of Section 6.</td>
+</tr>
+<tr>
+<td>MI, joint model (pooled)</td>
+<td>The same with one transition matrix for everyone: a deliberately misspecified analysis model.</td>
+</tr>
+</tbody>
+</table>
+<p>None of the identifier-based methods looks at labour-force states. Choosing between candidate links <em>because</em> they produce a plausible transition would bias the flows being measured.</p>
+<h2 id="6-a-joint-model-for-links-and-transitions">6. A joint model for links and transitions</h2>
+<p>Why does multiple imputation from the identifier posterior not remove the bias? It averages over plausible linkages but treats the wave-2 states of competing candidates as exchangeable. Each draw that picks the wrong brother pairs one brother's wave-1 state with the other brother's wave-2 state, and averaging such draws still pulls the estimated transition matrix toward independence. The remedy, following Gutman, Afendulis and Zaslavsky (2013), is to let the analysis model enter the posterior for the links.</p>
+<p>Let \(\theta_g\) be a \(3\times 3\) quarterly transition matrix for domain group \(g\) (urban or rural, by age under or over 25), and let \(q\) be the distribution of wave-2 states among entrants. For a household,</p>
+<p>\[
+p(M, s_2 \mid s_1, \theta) \propto \prod_{j} q_{s_{2j}} \prod_{(i,j)\in M} \rho\,\frac{m(\gamma_{ij})}{u(\gamma_{ij})}\cdot\frac{\theta_{g(i)}[s_{1i}, s_{2j}]}{q_{s_{2j}}},
+\]</p>
+<p>so given \(\theta\) the links are again a Gibbs distribution over partial matchings. Each link's log-weight gains \(\log\theta_{g(i)}[s_{1i},s_{2j}] - \log q_{s_{2j}}\), which depends on that link only. The exact block samplers therefore still apply. Given the links, each row of \(\theta_g\) has a conjugate Dirichlet posterior (uniform prior). Alternating the two steps is a data-augmentation Gibbs sampler (Tanner and Wong 1987). The outcome never <em>chooses</em> a link. It enters only through a model fitted jointly with the links, so uncertainty about the links propagates into the posterior for \(\theta\).</p>
+<p>Three exact reductions keep each sweep cheap.</p>
+<ol>
+<li>Records whose identifier-only posterior puts more than \(1-10^{-12}\) on one option are fixed.</li>
+<li>Links with identifier-only marginal probability below \(10^{-10}\) are pruned. The matching constraints act per row and per column, so the remaining distribution factorises over the connected components of the bipartite graph. Components without a working-age person are skipped.</li>
+<li>In each remaining component the candidate matchings are enumerated once and merged when they agree on the working-age rows. They are then re-weighted at every sweep and sampled together with the Gumbel-max trick. Larger components fall back to the exact subset programme.</li>
+</ol>
+<p>The sampler runs 30 burn-in sweeps and keeps every third of the next 60, giving \(L=20\) linkages per sample.</p>
+<h2 id="7-simulation-design">7. Simulation design</h2>
+<p><strong>Population.</strong> A synthetic population of 114,297 households and 422,771 persons (mean household size 3.70, of whom 255,749 are aged 15–64) in 1,200 enumeration areas, eight strata (four counties by urban and rural), observed at two waves one quarter apart. Households are generated with heads, spouses, children (2% twin births), grandchildren, parents, other relatives and non-relatives. Between waves people leave, die and are born, in-movers arrive, and heads are replaced when they leave: 98.4% of wave-1 members stay, and a household gains 0.059 entrants on average. Rosters list the head, the spouse, then children from oldest to youngest; at each wave the listing position of a fifth of people is perturbed, as when an interviewer lists a household in a different order. Labour-force states follow quarterly Markov matrices that differ for urban and rural areas and for people under 25. The population is stylised, not calibrated to any country. Its gross flows among the 250,475 working-age stayers are \(p_{EU} = 0.0297\), \(p_{UE} = 0.2494\) and churn \(0.1055\).</p>
+<p><strong>Sample.</strong> In each stratum, 24 enumeration areas are drawn with probability proportional to size by systematic sampling, and 12 households by simple random sampling within each: 2,304 households per replicate, interviewed at both waves.</p>
+<p><strong>Reporting error.</strong> Identifiers are reported independently at each wave, as follows.</p>
+<ul>
+<li>Sex is misrecorded with probability 0.004.</li>
+<li>Relationship is misrecorded with probability 0.02.</li>
+<li>First names, when released, are misrecorded with probability 0.04.</li>
+<li>Single-year ages are off by one year, in either direction, with probability 0.12 for adults and 0.08 for children. A quarter of people also have a birthday between the waves.</li>
+<li>Age heaping is persistent: a person prone to heaping (15% of urban adults under <em>light</em> heaping, 45% under <em>heavy</em>, 1.3 times as many in rural areas) reports the nearest multiple of five with probability 0.85 at each wave.</li>
+</ul>
+<p>The six scenarios cross three identifier sets with the two heaping levels:</p>
+<ul>
+<li>names with single-year age (an internal file);</li>
+<li>no names with single-year age;</li>
+<li>no names with five-year age bands (a typical public-use file).</li>
+</ul>
+<p>The \(m\) and \(u\) probabilities, \(\pi\) and \(\lambda\) are estimated on an independent validation sample with known links.</p>
+<p><strong>Replicates and measures.</strong> 300 independent replicates per scenario. Relative bias, root mean squared error relative to the oracle, coverage of nominal 95% intervals and the ratio of the mean estimated standard error to the empirical standard deviation are reported, each with its Monte Carlo standard error (Morris, White and Crowther 2019). Labour-force states and working-age status are treated as observed without error, so every difference between methods is due to linkage.</p>
+<h2 id="8-results">8. Results</h2>
+<p>Monte Carlo standard errors are 0.22–0.26 percentage points for the relative bias of churn, about 0.5–0.6 points for the relative bias of \(p_{EU}\) and \(p_{UE}\), and 1.3 points for coverage near 95%. Figures 3 and 4 show them as bars.</p>
+<h3 id="81-how-often-the-best-match-is-not-unique">8.1 How often the best match is not unique</h3>
+<p><strong>Table 1.</strong> Linkage ambiguity among working-age people, mean over 300 replicates. The count of optimal linkages of a sample is the product of the household counts.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th style="text-align: right;">Households with tied optima</th>
+<th style="text-align: right;">Working-age people with ambiguous status</th>
+<th style="text-align: right;">Optimal linkages of one sample (\(\log_{10}\))</th>
+<th style="text-align: right;">Wrong link, random tie-break</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Names · light heaping</td>
+<td style="text-align: right;">0.04%</td>
+<td style="text-align: right;">0.01%</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.03%</td>
+</tr>
+<tr>
+<td>Names · heavy heaping</td>
+<td style="text-align: right;">0.05%</td>
+<td style="text-align: right;">0.03%</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.04%</td>
+</tr>
+<tr>
+<td>No names · light heaping</td>
+<td style="text-align: right;">3.6%</td>
+<td style="text-align: right;">1.07%</td>
+<td style="text-align: right;">25.8</td>
+<td style="text-align: right;">0.69%</td>
+</tr>
+<tr>
+<td>No names · heavy heaping</td>
+<td style="text-align: right;">4.7%</td>
+<td style="text-align: right;">2.01%</td>
+<td style="text-align: right;">34.0</td>
+<td style="text-align: right;">1.20%</td>
+</tr>
+<tr>
+<td>Age bands · light heaping</td>
+<td style="text-align: right;">22.9%</td>
+<td style="text-align: right;">5.75%</td>
+<td style="text-align: right;">197.4</td>
+<td style="text-align: right;">3.08%</td>
+</tr>
+<tr>
+<td>Age bands · heavy heaping</td>
+<td style="text-align: right;">22.7%</td>
+<td style="text-align: right;">5.43%</td>
+<td style="text-align: right;">195.4</td>
+<td style="text-align: right;">2.93%</td>
+</tr>
+</tbody>
+</table>
+<p>With names, ties are negligible: at most one household in 1,800 has more than one minimum-cost matching. Without names but with single-year ages, 3.6% of households (light heaping) and 4.7% (heavy heaping) have tied optima, and 1.1% and 2.0% of working-age people have a link that changes between them. With five-year age bands the share of households with ties rises to about 23%, and 5.4–5.8% of working-age people are ambiguous. A single sample of 2,304 households then has about \(10^{196}\) equally good linkages. Heavy heaping adds ambiguity when single-year ages are released but makes little difference once ages are banded.</p>
+<p>The ambiguous people are not a random subset. With age bands, 89–91% of them are children of the household head and most of the rest are other relatives; 82–84% are under 25, against 29–30% of all working-age people; one in ten is a twin; and they live in households of 5.7–5.8 people on average, against 4.3. A single assignment with random tie-breaks links 3.1% and 2.9% of working-age people to the wrong record (Figure 2).</p>
+<p><img alt="Figure 2. Left: share of working-age people whose link differs between minimum-cost matchings. Right: share given the wrong link by one assignment with random tie-breaks." src="figures/fig2_ambiguity.png" /></p>
+<h3 id="82-what-ties-do-to-gross-flows">8.2 What ties do to gross flows</h3>
+<p><strong>Table 2.</strong> Churn: relative bias, root mean squared error relative to the oracle, and coverage of nominal 95% intervals.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align: right;">No names, heavy heaping: bias</th>
+<th style="text-align: right;">RMSE ÷ oracle</th>
+<th style="text-align: right;">Coverage</th>
+<th style="text-align: right;">Age bands, heavy heaping: bias</th>
+<th style="text-align: right;">RMSE ÷ oracle</th>
+<th style="text-align: right;">Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oracle (true links)</td>
+<td style="text-align: right;">−0.3%</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">92.3%</td>
+<td style="text-align: right;">+0.4%</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">96.0%</td>
+</tr>
+<tr>
+<td>Assignment, roster order</td>
+<td style="text-align: right;">+2.3%</td>
+<td style="text-align: right;">1.17</td>
+<td style="text-align: right;">91.3%</td>
+<td style="text-align: right;">+5.9%</td>
+<td style="text-align: right;">1.77</td>
+<td style="text-align: right;">75.7%</td>
+</tr>
+<tr>
+<td>Assignment, random tie-break</td>
+<td style="text-align: right;">+3.6%</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">88.0%</td>
+<td style="text-align: right;">+9.9%</td>
+<td style="text-align: right;">2.63</td>
+<td style="text-align: right;">39.3%</td>
+</tr>
+<tr>
+<td>Forced links only</td>
+<td style="text-align: right;">−0.3%</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">93.3%</td>
+<td style="text-align: right;">−0.7%</td>
+<td style="text-align: right;">1.06</td>
+<td style="text-align: right;">94.0%</td>
+</tr>
+<tr>
+<td>MI over tied optima</td>
+<td style="text-align: right;">+3.6%</td>
+<td style="text-align: right;">1.33</td>
+<td style="text-align: right;">89.0%</td>
+<td style="text-align: right;">+9.8%</td>
+<td style="text-align: right;">2.59</td>
+<td style="text-align: right;">42.7%</td>
+</tr>
+<tr>
+<td>MI, identifier posterior</td>
+<td style="text-align: right;">+3.8%</td>
+<td style="text-align: right;">1.37</td>
+<td style="text-align: right;">87.7%</td>
+<td style="text-align: right;">+10.0%</td>
+<td style="text-align: right;">2.63</td>
+<td style="text-align: right;">42.3%</td>
+</tr>
+<tr>
+<td>MI, joint model</td>
+<td style="text-align: right;">−0.4%</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">92.7%</td>
+<td style="text-align: right;">+0.3%</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">96.0%</td>
+</tr>
+<tr>
+<td>MI, joint model (pooled)</td>
+<td style="text-align: right;">−0.5%</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">92.3%</td>
+<td style="text-align: right;">+0.1%</td>
+<td style="text-align: right;">1.01</td>
+<td style="text-align: right;">96.0%</td>
+</tr>
+</tbody>
+</table>
+<p>Churn is the most precisely estimated of the flows, so it shows linkage bias most clearly (Figure 3 and Table 2). With five-year bands and heavy heaping, a single assignment with random tie-breaks overstates churn by 9.9% of its true value. Its root mean squared error is 2.6 times the oracle's, and its 95% intervals cover the truth in 39% of replicates. The direction is the one the linkage literature predicts. A person's labour-force state is far more persistent from one quarter to the next than it is shared between two members of a household, so a wrong link manufactures a change of state much more often than it hides one. Without names but with single-year ages the same comparison gives +3.6% and 88% coverage. With names, every method is indistinguishable from the oracle.</p>
+<p>The rates \(p_{EU}\) and \(p_{UE}\) are biased in the same direction, by 1–2% with age bands. They are estimated from smaller groups (the unemployed are a small share of the working-age population), so their sampling error is larger, and coverage stays near 95% for every method (Figure 4). Linkage bias is a problem first for the most precise estimates.</p>
+<p><img alt="Figure 3. Relative bias of the gross-flow estimates by linkage method and scenario. Dots: mean over 300 replicates; bars: ±2 Monte Carlo standard errors. Note the wider axis for churn." src="figures/fig3_bias.png" /></p>
+<p><img alt="Figure 4. Coverage of nominal 95% intervals. The dashed line marks 95%." src="figures/fig4_coverage.png" /></p>
+<h3 id="83-propagating-linkage-uncertainty-is-not-enough">8.3 Propagating linkage uncertainty is not enough</h3>
+<p>Multiple imputation over the tied optima, and multiple imputation from the identifier-only posterior, do what they promise: they carry the linkage uncertainty into the variance. With age bands and heavy heaping, their intervals for churn are 13% wider than the oracle's (mean width 0.0192 against 0.0171). But they leave the bias in place (+9.8% and +10.0%), so coverage is only 42–44% across the two age-band scenarios.</p>
+<p>The posterior itself is not at fault. Its link probabilities are close to calibrated (Figure 5). Most uncertain links are exact two-way or three-way ties with probability 1/2 or 1/3, and in the age-band scenarios 49.9% and 33.1–33.3% of them are the true link. Sparser probability bins depart from the diagonal by up to about 0.25 in either direction. The problem is structural. Each imputed linkage pairs records without regard to the states they carry, so every imputation, and therefore their average, is pulled toward independence between the two waves.</p>
+<p><img alt="Figure 5. Calibration of the identifier-only posterior link probabilities: candidate links of working-age people, binned in steps of 0.05 (bins with at least 30 links). Exact ties at 1/2 and 1/3 hold most of the uncertain links and lie on the diagonal; sparse bins are noisier." src="figures/fig5_calibration.png" /></p>
+<h3 id="84-roster-order-and-forced-links">8.4 Roster order and forced links</h3>
+<p>Breaking ties in roster order does better than breaking them at random (+5.6% and +5.9%, coverage 75–76%) because rosters list children from oldest to youngest at both waves, which carries age information that the released bands do not. How well this works in a real survey depends on how consistently interviewers list household members, and that cannot be checked from the released data.</p>
+<p>Keeping only people whose status is the same in every minimum-cost matching removes the bias in churn (−1.0% and −0.7% with age bands) and gives nominal coverage, at a small cost in precision (root mean squared error 1.04–1.06 times the oracle's). Dropping the ambiguous people is not free, though. They are mostly young adult children, who lose jobs more often than older adults. Without them \(p_{EU}\) is understated by 1.7–1.8% with age bands, and by 1.9% with single-year ages under heavy heaping. The selection bias is small here because ambiguity is only weakly related to the transitions being measured. It would be larger in a population where it is not.</p>
+<h3 id="85-the-joint-model-removes-the-bias">8.5 The joint model removes the bias</h3>
+<p>Drawing the links together with the transition matrices removes the bias in every scenario. For churn the joint model's estimates are within 0.2 percentage points of the oracle's relative bias (+0.1% and +0.3% with age bands, −0.1% and −0.4% without names), with root mean squared error 0.99–1.01 times the oracle's. Coverage is 92.7–96.3%, matching the oracle's 92.3–96.0% in the same scenarios. The intervals are almost exactly as wide as the oracle's (0.0171), because once the transition model has resolved the ambiguity that matters for the flows, little between-imputation variance remains. Replacing the four transition matrices by a single pooled one gives the same results (−0.5% to +0.1%), so the correction does not depend on getting the transition model exactly right, at least for misspecification of this kind.</p>
+<p>The joint model's links are not more accurate than roster order. A joint-model draw links 97.8% and 98.0% of working-age people correctly with age bands, against 98.3% for roster order, yet roster order leaves a 6% bias and the joint model none. What differs is where the errors fall. When two candidates carry the same states in both waves, the transition model cannot separate them and the draw is a coin flip, but whichever is chosen, the flows are unchanged. When their states differ, the transition matrix favours the pairing that implies the more common transition, which is usually the true one. Link accuracy is therefore a poor guide to the accuracy of the flows estimated from the links.</p>
+<p><strong>Variance estimation.</strong> Across all methods and scenarios the mean estimated standard error is 0.90–1.14 times the empirical standard deviation of the estimates. The oracle's own coverage ranges from 91% to 97%. Departures of that size come from the linearised variance estimator with 24 clusters per stratum and from Monte Carlo error, not from linkage.</p>
+<h2 id="9-discussion">9. Discussion</h2>
+<p>The first lesson is diagnostic. Whether a linked panel has a linkage problem can be read off the data before any flow is estimated. Forced and possible links take polynomial time to compute, and the share of people with ambiguous status is a one-line summary that could be published alongside every linked estimate. In this study that share ranged from 0.01% with names to 5.8% with age bands, and the bias in churn tracked it closely.</p>
+<p>The second lesson is that propagating linkage uncertainty is not the same as removing linkage bias. Multiple imputation from a well-calibrated linkage posterior is the standard recommendation, and it does widen the intervals. But for statistics that compare two records of the same person, the imputed links are wrong in a systematic direction, and averaging over them keeps the bias. The joint model works because the analysis model is allowed to inform the links, with uncertainty about both carried through one posterior. The outcome never picks a link after the fact. Restricting the analysis to forced links is a useful sensitivity check, but it selects the sample, here toward older people in smaller households.</p>
+<p>Third, the problem largely disappears when the data carry enough to tell household members apart. Releasing a person line number that persists across waves, or even a coded indicator of first-name agreement between waves, would remove almost all of the ambiguity studied here at little disclosure cost. Five-year age bands without such an indicator are the worst case.</p>
+<p>The study has limitations. The population is synthetic and stylised. Identifier errors are independent between waves except for age heaping, while real proxy reports are likely to be correlated. Labour-force states are taken as observed without error, although classification error is a well-documented source of spurious flows (Abowd and Zellner 1985); a misclassification layer could be added to the joint model's transition step. The joint model assumes transitions are independent across household members given the group-specific matrices. The pooled analysis shows robustness to one kind of misspecification, but a model that ignores strong within-household correlation in transitions has not been tested. Finally, exact enumeration is feasible because households are small; larger blocks would need the subset programme or approximate samplers.</p>
+<p>Natural extensions are chains of links over several waves, in which a tie in one quarter interacts with ties in the next, and linkage that combines roster information with callback or re-contact data to resolve the hardest cases.</p>
+<h2 id="reproducibility">Reproducibility</h2>
+<p>Everything in this paper is produced by the code in the repository:</p>
+<pre><code class="language-bash">pip install -e &quot;.[test]&quot;
+pytest                                   # exact algorithms checked against brute force
+python experiments/run_study.py --reps 300 --workers 8
+python experiments/build_site.py         # this paper and the website, from results/
+</code></pre>
+<p>The published run took 107 minutes on nine worker processes. It writes <code>results/summary.csv</code>, <code>results/summary_tables.md</code>, <code>results/key_numbers.json</code> and the figures. Random seeds are fixed (<code>numpy.random.SeedSequence</code>), and the population is rebuilt deterministically from its configuration.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Abowd, J. M., &amp; Zellner, A. (1985). Estimating gross labor-force flows. <em>Journal of Business &amp; Economic Statistics</em>, 3(3), 254–283.</li>
+<li>Barnard, J., &amp; Rubin, D. B. (1999). Small-sample degrees of freedom with multiple imputation. <em>Biometrika</em>, 86(4), 948–955.</li>
+<li>Chambers, R. (2009). Regression analysis of probability-linked data. <em>Official Statistics Research Series</em>, 4. Statistics New Zealand.</li>
+<li>Crouse, D. F. (2016). On implementing 2D rectangular assignment algorithms. <em>IEEE Transactions on Aerospace and Electronic Systems</em>, 52(4), 1679–1696.</li>
+<li>Fellegi, I. P., &amp; Sunter, A. B. (1969). A theory for record linkage. <em>Journal of the American Statistical Association</em>, 64(328), 1183–1210.</li>
+<li>Gutman, R., Afendulis, C. C., &amp; Zaslavsky, A. M. (2013). A Bayesian procedure for file linking to analyze end-of-life medical costs. <em>Journal of the American Statistical Association</em>, 108(501), 34–47.</li>
+<li>Kuhn, H. W. (1955). The Hungarian method for the assignment problem. <em>Naval Research Logistics Quarterly</em>, 2(1–2), 83–97.</li>
+<li>Lahiri, P., &amp; Larsen, M. D. (2005). Regression analysis with linked data. <em>Journal of the American Statistical Association</em>, 100(469), 222–230.</li>
+<li>Morris, T. P., White, I. R., &amp; Crowther, M. J. (2019). Using simulation studies to evaluate statistical methods. <em>Statistics in Medicine</em>, 38(11), 2074–2102.</li>
+<li>Neter, J., Maynes, E. S., &amp; Ramanathan, R. (1965). The effect of mismatching on the measurement of response errors. <em>Journal of the American Statistical Association</em>, 60(312), 1005–1027.</li>
+<li>Régin, J.-C. (1994). A filtering algorithm for constraints of difference in CSPs. <em>Proceedings of the Twelfth National Conference on Artificial Intelligence (AAAI-94)</em>, 362–367.</li>
+<li>Rubin, D. B. (1987). <em>Multiple Imputation for Nonresponse in Surveys</em>. Wiley.</li>
+<li>Sadinle, M. (2017). Bayesian estimation of bipartite matchings for record linkage. <em>Journal of the American Statistical Association</em>, 112(518), 600–612.</li>
+<li>Scheuren, F., &amp; Winkler, W. E. (1993). Regression analysis of data files that are computer matched. <em>Survey Methodology</em>, 19(1), 39–58.</li>
+<li>Steorts, R. C., Hall, R., &amp; Fienberg, S. E. (2016). A Bayesian approach to graphical record linkage and deduplication. <em>Journal of the American Statistical Association</em>, 111(516), 1660–1672.</li>
+<li>Tancredi, A., &amp; Liseo, B. (2011). A hierarchical Bayesian approach to record linkage and population size problems. <em>The Annals of Applied Statistics</em>, 5(2B), 1553–1585.</li>
+<li>Tanner, M. A., &amp; Wong, W. H. (1987). The calculation of posterior distributions by data augmentation. <em>Journal of the American Statistical Association</em>, 82(398), 528–540.</li>
+<li>Tassa, T. (2012). Finding all maximally-matchable edges in a bipartite graph. <em>Theoretical Computer Science</em>, 423, 50–58.</li>
+<li>Valiant, L. G. (1979). The complexity of computing the permanent. <em>Theoretical Computer Science</em>, 8(2), 189–201.</li>
+<li>Wolter, K. M. (2007). <em>Introduction to Variance Estimation</em> (2nd ed.). Springer.</li>
+</ul>
+  </article>
+</main>
+<footer>
+  <div class="wrap">© 2026 <a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a>. Text CC BY 4.0, code MIT. · <a href="https://github.com/AderoVick/panel-linkage-uncertainty">Source</a></div>
+</footer>
+</body>
+</html>

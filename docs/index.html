@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record-linkage ambiguity and gross flows in panel surveys | Victor Odhiambo</title>
+  <meta name="description" content="Working paper by Victor Odhiambo: exact counting of tied record links inside households, and a joint Bayesian model that removes linkage bias from labour-force gross flows. Code, results and an interactive demo.">
+  <meta name="author" content="Victor Odhiambo">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://aderovick.github.io/panel-linkage-uncertainty/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="AderoVick">
+  <meta property="og:title" content="When the best match is not unique: record-linkage ambiguity and gross flows">
+  <meta property="og:description" content="Ties in within-household linkage bias labour-force flows. Exact counting of the ties, and a joint model that removes the bias.">
+  <meta property="og:url" content="https://aderovick.github.io/panel-linkage-uncertainty/">
+  <meta property="og:image" content="https://aderovick.github.io/panel-linkage-uncertainty/figures/fig1_example_household.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="citation_title" content="When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys">
+  <meta name="citation_author" content="Odhiambo, Victor">
+  <meta name="citation_publication_date" content="2026/12/23">
+  <meta name="citation_technical_report_institution" content="AderoVick working papers">
+  <meta name="citation_fulltext_html_url" content="https://aderovick.github.io/panel-linkage-uncertainty/paper.html">
+  <link rel="icon" href="https://aderovick.github.io/assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ScholarlyArticle",
+        "@id": "https://aderovick.github.io/panel-linkage-uncertainty/#paper",
+        "headline": "When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys",
+        "author": {"@type": "Person", "@id": "https://aderovick.github.io/portfolio/#victor", "name": "Victor Odhiambo", "url": "https://aderovick.github.io/portfolio/"},
+        "datePublished": "2026-12-23",
+        "url": "https://aderovick.github.io/panel-linkage-uncertainty/",
+        "image": "https://aderovick.github.io/panel-linkage-uncertainty/figures/fig1_example_household.png",
+        "keywords": ["record linkage", "panel surveys", "gross flows", "assignment problem", "Bayesian data augmentation", "multiple imputation"],
+        "isBasedOn": {"@id": "https://aderovick.github.io/panel-linkage-uncertainty/#code"},
+        "inLanguage": "en"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://aderovick.github.io/panel-linkage-uncertainty/#code",
+        "name": "linkflow",
+        "codeRepository": "https://github.com/AderoVick/panel-linkage-uncertainty",
+        "programmingLanguage": "Python",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {"@id": "https://aderovick.github.io/portfolio/#victor"}
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+<nav class="top" aria-label="Site">
+  <div class="wide">
+    <a href="https://aderovick.github.io/">AderoVick · Victor Odhiambo</a>
+    <div class="links"><a href="paper.html">Paper</a><a href="#demo">Demo</a><a href="#results">Results</a><a href="https://github.com/AderoVick/panel-linkage-uncertainty">Code</a></div>
+  </div>
+</nav>
+
+<main>
+  <header class="paper wrap">
+    <div class="kicker">Working paper · December 2026</div>
+    <h1>When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys</h1>
+    <div class="meta"><a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a> · independent statistician, Nanyuki, Kenya</div>
+    <div class="actions">
+      <a class="btn primary" href="paper.html">Read the paper</a>
+      <a class="btn" href="https://github.com/AderoVick/panel-linkage-uncertainty">Code and results on GitHub</a>
+      <a class="btn" href="#demo">Try the demo</a>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <div class="abstract">
+      <p>Panel household surveys measure how many people move between employment, unemployment and inactivity by linking each person's record in one quarter to the same person's record in the next. Without names, the link rests on sex, age and relationship to the head, and inside one household those often fail to tell people apart. With five-year age bands and heavy age heaping, 22.7% of households have more than one minimum-cost matching.</p>
+<p>This study counts those ties exactly and measures what they do to gross-flow estimates. It compares seven linkage strategies against the true links in 300 replicates of each of six identifier scenarios.</p>
+
+    </div>
+
+    <div class="tiles" aria-label="Key numbers">
+      <div class="tile"><strong>5.4%</strong><span>of working-age people have a link that differs between equally good matchings when ages come in 5-year bands with heavy heaping</span></div>
+      <div class="tile"><strong>+9.9% → +0.3%</strong><span>relative bias in measured churn: one assignment with random tie-breaks versus the joint model</span></div>
+      <div class="tile"><strong>42% → 96%</strong><span>coverage of nominal 95% intervals for churn: multiple imputation from the linkage model alone versus the joint model</span></div>
+    </div>
+    <p class="sans" style="color:var(--ink-2);font-size:.86rem">All numbers: 300 Monte Carlo replicates per scenario, each a stratified two-stage sample of 2,304 households from a synthetic population. Every figure and table is regenerated by <code>experiments/run_study.py</code>.</p>
+
+    <h2>The problem in one household</h2>
+    <p>Without names, a household's two rosters are compared on sex, age and relationship to the head. When two brothers fall in the same five-year age band, two different matchings have exactly the same score. An assignment solver returns one of them and gives no sign that the choice was arbitrary. Linking a brother to the wrong record pairs his first-quarter labour-force state with his brother's second-quarter state.</p>
+    <figure class="figure">
+      <img src="figures/fig1_example_household.png" alt="Diagram linking a six-person wave-1 roster to a six-person wave-2 roster. Head, spouse and daughter have forced links. The two sons have two possible links each with probability 0.50. The head's mother left and a grandchild was born, both forced." width="1200" height="690">
+      <figcaption><b>Figure 1.</b> Forced links (blue) occur in every minimum-cost matching. Possible links (orange) occur in some, labelled with their exact posterior probability.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap" id="demo">
+    <h2>Try it: link a household</h2>
+    <p>Edit the two rosters. The demo uses the field weights fitted in the study, enumerates every partial matching and marks each link as forced, possible or merely near-optimal. Everything runs in your browser.</p>
+    <div class="demo">
+      <p class="demo-status">Loading the demo…</p>
+      <div class="controls">
+        <label>Identifiers released <select id="demoScenario"></select></label>
+        <label>Example household <select id="demoPreset"></select></label>
+      </div>
+      <div class="rosters">
+        <div><h4>Wave 1 roster</h4><div id="roster1"></div></div>
+        <div><h4>Wave 2 roster</h4><div id="roster2"></div></div>
+      </div>
+      <svg id="demoGraph" role="img" aria-label="Links between the two rosters"></svg>
+      <p class="summary" id="demoSummary" aria-live="polite"></p>
+      <div class="legend"><span><i style="background:var(--accent)"></i>forced link</span><span><i style="background:var(--accent-2)"></i>possible link (posterior probability)</span><span><i style="background:var(--ink-2)"></i>near-optimal link</span></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="results">
+    <h2>Results</h2>
+    <p>Wrong links inflate measured churn, because a person's labour-force state is far more persistent than it is shared between two members of a household. With five-year age bands and heavy heaping, a single assignment with random tie-breaks overstates churn by +9.9%, and its 95% intervals cover the truth in 39% of replicates. Breaking ties in roster order helps (+5.9%) only because rosters list children by age, which the released bands do not.</p>
+<p>Multiple imputation from the identifier-only posterior widens the intervals but leaves the bias (+10.0%, coverage 42%). Keeping only forced links removes it (−0.7%) but drops young adults selectively. The joint model brings the bias to +0.3% with 96% coverage, and its links are no more accurate than roster order's: what changes is where the errors fall.</p>
+
+    <figure class="figure">
+      <img src="figures/fig2_ambiguity.png" alt="Bar charts of the share of working-age people with ambiguous links and the share given a wrong link, by scenario." loading="lazy">
+      <figcaption><b>Figure 2.</b> How often within-household linkage is ambiguous, and how often a single assignment gets the link wrong, by identifier scenario.</figcaption>
+    </figure>
+  </section>
+  <section class="wide">
+    <figure class="figure">
+      <img src="figures/fig3_bias.png" alt="Dot plots of relative bias in churn, employment-to-unemployment and unemployment-to-employment rates for each linkage method in six scenarios." loading="lazy">
+      <figcaption><b>Figure 3.</b> Relative bias of the gross-flow estimates. Dots: mean over replicates; bars: ±2 Monte Carlo standard errors.</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="figures/fig4_coverage.png" alt="Dot plots of the coverage of nominal 95 percent confidence intervals for each linkage method in six scenarios." loading="lazy">
+      <figcaption><b>Figure 4.</b> Coverage of nominal 95% intervals. The dashed line marks 95%.</figcaption>
+    </figure>
+  </section>
+  <section class="wrap">
+    <h3>Churn: relative bias and 95% interval coverage</h3>
+    <div class="table-scroll"><table><thead><tr><th></th><th class="num" colspan="2">No names, single-year age, heavy heaping</th><th class="num" colspan="2">No names, 5-year age bands, light heaping</th><th class="num" colspan="2">No names, 5-year age bands, heavy heaping</th></tr><tr><th>Method</th><th class="num">Rel. bias</th><th class="num">Coverage</th><th class="num">Rel. bias</th><th class="num">Coverage</th><th class="num">Rel. bias</th><th class="num">Coverage</th></tr></thead><tbody><tr><th scope="row">Oracle (true links)</th><td class="num">−0.3%</td><td class="num">92.3%</td><td class="num">+0.3%</td><td class="num">95.7%</td><td class="num">+0.4%</td><td class="num">96.0%</td></tr><tr><th scope="row">Assignment, roster order</th><td class="num">+2.3%</td><td class="num">91.3%</td><td class="num">+5.6%</td><td class="num">75.0%</td><td class="num">+5.9%</td><td class="num">75.7%</td></tr><tr><th scope="row">Assignment, random tie-break</th><td class="num">+3.6%</td><td class="num">88.0%</td><td class="num">+9.5%</td><td class="num">39.7%</td><td class="num">+9.9%</td><td class="num">39.3%</td></tr><tr><th scope="row">Forced links only</th><td class="num">−0.3%</td><td class="num">93.3%</td><td class="num">−1.0%</td><td class="num">94.7%</td><td class="num">−0.7%</td><td class="num">94.0%</td></tr><tr><th scope="row">MI over tied optima</th><td class="num">+3.6%</td><td class="num">89.0%</td><td class="num">+9.6%</td><td class="num">43.7%</td><td class="num">+9.8%</td><td class="num">42.7%</td></tr><tr><th scope="row">MI, identifier posterior</th><td class="num">+3.8%</td><td class="num">87.7%</td><td class="num">+9.8%</td><td class="num">42.0%</td><td class="num">+10.0%</td><td class="num">42.3%</td></tr><tr><th scope="row">MI, joint model</th><td class="num">−0.4%</td><td class="num">92.7%</td><td class="num">+0.1%</td><td class="num">95.0%</td><td class="num">+0.3%</td><td class="num">96.0%</td></tr><tr><th scope="row">MI, joint model (pooled)</th><td class="num">−0.5%</td><td class="num">92.3%</td><td class="num">−0.1%</td><td class="num">94.3%</td><td class="num">+0.1%</td><td class="num">96.0%</td></tr></tbody></table></div>
+    <h3>Unemployment-to-employment rate</h3>
+    <div class="table-scroll"><table><thead><tr><th></th><th class="num" colspan="2">No names, single-year age, heavy heaping</th><th class="num" colspan="2">No names, 5-year age bands, light heaping</th><th class="num" colspan="2">No names, 5-year age bands, heavy heaping</th></tr><tr><th>Method</th><th class="num">Rel. bias</th><th class="num">Coverage</th><th class="num">Rel. bias</th><th class="num">Coverage</th><th class="num">Rel. bias</th><th class="num">Coverage</th></tr></thead><tbody><tr><th scope="row">Oracle (true links)</th><td class="num">+0.3%</td><td class="num">94.3%</td><td class="num">−0.1%</td><td class="num">95.3%</td><td class="num">+0.3%</td><td class="num">95.0%</td></tr><tr><th scope="row">Assignment, roster order</th><td class="num">+1.2%</td><td class="num">94.0%</td><td class="num">+1.2%</td><td class="num">94.7%</td><td class="num">+1.7%</td><td class="num">94.7%</td></tr><tr><th scope="row">Assignment, random tie-break</th><td class="num">+1.3%</td><td class="num">93.7%</td><td class="num">+2.0%</td><td class="num">95.3%</td><td class="num">+2.3%</td><td class="num">95.0%</td></tr><tr><th scope="row">Forced links only</th><td class="num">+0.6%</td><td class="num">94.0%</td><td class="num">+0.3%</td><td class="num">95.0%</td><td class="num">+0.5%</td><td class="num">95.3%</td></tr><tr><th scope="row">MI over tied optima</th><td class="num">+1.3%</td><td class="num">94.3%</td><td class="num">+1.9%</td><td class="num">96.3%</td><td class="num">+2.2%</td><td class="num">94.7%</td></tr><tr><th scope="row">MI, identifier posterior</th><td class="num">+1.3%</td><td class="num">94.7%</td><td class="num">+2.0%</td><td class="num">96.0%</td><td class="num">+2.2%</td><td class="num">95.0%</td></tr><tr><th scope="row">MI, joint model</th><td class="num">+0.3%</td><td class="num">94.7%</td><td class="num">−0.1%</td><td class="num">95.7%</td><td class="num">+0.3%</td><td class="num">94.3%</td></tr><tr><th scope="row">MI, joint model (pooled)</th><td class="num">+0.2%</td><td class="num">94.7%</td><td class="num">−0.1%</td><td class="num">95.7%</td><td class="num">+0.2%</td><td class="num">94.0%</td></tr></tbody></table></div>
+    <figure class="figure">
+      <img src="figures/fig5_calibration.png" alt="Calibration curves of posterior link probabilities against the observed share of true links, by scenario." loading="lazy">
+      <figcaption><b>Figure 5.</b> Calibration of the identifier-only posterior link probabilities. Most uncertain links are exact ties at 1/2 or 1/3, and these sit on the diagonal: with age bands, 49.9% and 33.1–33.3% of them are the true link. Sparser bins are noisier. Even so, multiple imputation from these probabilities leaves the flows biased: calibrated links are not enough.</figcaption>
+    </figure>
+
+    <h2>Method in brief</h2>
+    <ul>
+      <li><b>Forced and possible links in polynomial time</b>, from the dual of the assignment problem and the strongly connected components of its equality subgraph.</li>
+      <li><b>Exact counting and sampling</b> of optimal matchings with a subset dynamic programme in the (min,+) semiring, and its sum-product twin for the exact Gibbs posterior over partial matchings.</li>
+      <li><b>A joint model</b> in which links and quarterly transition matrices are drawn together by data augmentation, so that the analysis model informs the links and linkage uncertainty reaches the flow estimates.</li>
+    </ul>
+
+    <h2>Reproduce</h2>
+<pre><code>git clone https://github.com/AderoVick/panel-linkage-uncertainty
+cd panel-linkage-uncertainty
+pip install -e ".[test]"
+pytest
+python experiments/run_study.py --reps 300 --workers 8</code></pre>
+
+    <h2>Cite</h2>
+<pre><code>@techreport{odhiambo2026linkage,
+  author      = {Odhiambo, Victor},
+  title       = {When the best match is not unique: record-linkage ambiguity
+                 and labour-force gross flows in panel household surveys},
+  institution = {AderoVick working papers},
+  year        = {2026},
+  url         = {https://aderovick.github.io/panel-linkage-uncertainty/}
+}</code></pre>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    © 2026 <a href="https://aderovick.github.io/portfolio/">Victor Odhiambo</a>. Text CC BY 4.0, code MIT. · <a href="https://github.com/AderoVick/panel-linkage-uncertainty">Source</a> · <a href="https://www.linkedin.com/in/victor-odhiambo-b35946183">LinkedIn</a> · <a href="https://www.researchgate.net/profile/Victor-Odhiambo-Adero">ResearchGate</a>
+  </div>
+</footer>
+<script type="module" src="assets/demo.js"></script>
+</body>
+</html>
