@@ -25,7 +25,7 @@ DOCS = ROOT / "docs"
 METADATA = {
     "/Title": "When the best match is not unique: record-linkage ambiguity and "
               "labour-force gross flows in panel household surveys",
-    "/Author": "Victor Odhiambo",
+    "/Author": "Victor Odhiambo and Happiness Atieno Otieno",
     "/Subject": "Working paper, 23 December 2026",
     "/Keywords": "record linkage; panel surveys; gross flows; assignment problem; "
                  "Bayesian data augmentation; multiple imputation; survey sampling",

@@ -9,7 +9,11 @@
 
 **Paper, figures and an interactive demo:** <https://aderovick.github.io/panel-linkage-uncertainty/> · [PDF](https://aderovick.github.io/panel-linkage-uncertainty/paper.pdf)
 
-Victor Odhiambo · independent statistician, Nanyuki, Kenya · working paper, 23 December 2026
+**Victor Odhiambo** and **Happiness Atieno Otieno** · working paper, 23 December 2026
+
+[Preprint DOI 10.13140/RG.2.2.11250.13760](https://doi.org/10.13140/RG.2.2.11250.13760)
+
+[Victor Odhiambo](https://aderovick.github.io/portfolio/) · independent statistician, Nanyuki, Kenya
 
 ---
 
@@ -126,10 +130,11 @@ docs/                the built website served by GitHub Pages
 
 ```bibtex
 @misc{odhiambo2026linkage,
-  author       = {Odhiambo, Victor},
+  author       = {Odhiambo, Victor and Otieno, Happiness Atieno},
   title        = {When the best match is not unique: record-linkage ambiguity and
                   labour-force gross flows in panel household surveys},
   year         = {2026},
+  doi          = {10.13140/RG.2.2.11250.13760},
   howpublished = {Working paper},
   url          = {https://aderovick.github.io/panel-linkage-uncertainty/}
 }

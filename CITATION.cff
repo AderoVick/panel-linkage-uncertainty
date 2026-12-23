@@ -4,11 +4,24 @@ title: "When the best match is not unique: record-linkage ambiguity and labour-f
 authors:
   - family-names: Odhiambo
     given-names: Victor
+  - family-names: Otieno
+    given-names: Happiness Atieno
 version: 1.0.0
 date-released: 2026-12-23
 license: MIT
 repository-code: "https://github.com/AderoVick/panel-linkage-uncertainty"
 url: "https://aderovick.github.io/panel-linkage-uncertainty/"
+preferred-citation:
+  type: report
+  title: "When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys"
+  authors:
+    - family-names: Odhiambo
+      given-names: Victor
+    - family-names: Otieno
+      given-names: Happiness Atieno
+  year: 2026
+  doi: "10.13140/RG.2.2.11250.13760"
+  url: "https://aderovick.github.io/panel-linkage-uncertainty/paper.html"
 keywords:
   - record linkage
   - survey statistics
