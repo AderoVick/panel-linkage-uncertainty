@@ -1,18 +1,18 @@
 ---
 title: "When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys"
 author:
-  - "Victor Odhiambo"
+  - "Victor Odhiambo Adero"
   - "Happiness Atieno Otieno"
 date: "23 December 2026"
 ---
 
 # When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys
 
-**Victor Odhiambo** and **Happiness Atieno Otieno** · working paper, 23 December 2026
+**Victor Odhiambo Adero** and **Happiness Atieno Otieno** · working paper, 23 December 2026
 
 [Preprint DOI 10.13140/RG.2.2.11250.13760](https://doi.org/10.13140/RG.2.2.11250.13760)
 
-[Victor Odhiambo](https://aderovick.github.io/portfolio/) · independent statistician, Nanyuki, Kenya
+[Victor Odhiambo Adero](https://aderovick.github.io/portfolio/) · independent statistician, Nanyuki, Kenya
 
 Code, data-generating process and every number in this paper: <https://github.com/AderoVick/panel-linkage-uncertainty>
 

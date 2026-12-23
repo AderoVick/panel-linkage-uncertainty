@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or its findings, please cite it as below."
 title: "When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys"
 authors:
-  - family-names: Odhiambo
-    given-names: Victor
+  - family-names: Adero
+    given-names: Victor Odhiambo
   - family-names: Otieno
     given-names: Happiness Atieno
 version: 1.0.0
@@ -15,8 +15,8 @@ preferred-citation:
   type: report
   title: "When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys"
   authors:
-    - family-names: Odhiambo
-      given-names: Victor
+    - family-names: Adero
+      given-names: Victor Odhiambo
     - family-names: Otieno
       given-names: Happiness Atieno
   year: 2026

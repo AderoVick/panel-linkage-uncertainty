@@ -9,7 +9,7 @@ description = "Exact record-linkage ambiguity and a joint linkage-and-transition
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Victor Odhiambo" }]
+authors = [{ name = "Victor Odhiambo Adero" }]
 keywords = ["record linkage", "survey statistics", "gross flows", "bipartite matching", "Bayesian inference"]
 dependencies = [
   "numpy>=1.26",
