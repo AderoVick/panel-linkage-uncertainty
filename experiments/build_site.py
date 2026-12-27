@@ -27,6 +27,10 @@ DOCS = ROOT / "docs"
 SITE = ROOT / "site"
 BASE_URL = "https://aderovick.github.io/panel-linkage-uncertainty/"
 REPO_URL = "https://github.com/AderoVick/panel-linkage-uncertainty"
+PAPER_DESCRIPTION = (
+    "How do tied record matches affect estimates of labour market transitions? A panel survey "
+    "simulation compares tie-breaking rules and Bayesian linkage."
+)
 
 SCEN_LABEL = {
     "internal-light": "Names, single-year age, light heaping",
@@ -114,7 +118,7 @@ def restore_math(text: str, store) -> str:
     return re.sub(r"@@MATH(\d+)@@", put, text)
 
 
-def render_paper() -> tuple[str, str]:
+def render_paper() -> str:
     import markdown
 
     src = (ROOT / "paper" / "paper.md").read_text(encoding="utf-8")
@@ -123,9 +127,7 @@ def render_paper() -> tuple[str, str]:
     body, store = protect_math(src)
     out = markdown.markdown(body, extensions=["tables", "fenced_code", "toc", "sane_lists"])
     out = restore_math(out, store)
-    abstract = re.search(r"<h2[^>]*>Abstract</h2>\s*<p>(.*?)</p>", out, flags=re.S)
-    desc = re.sub(r"<[^>]+>|\\\(|\\\)", "", abstract.group(1)) if abstract else ""
-    return out, desc
+    return out
 
 
 def fill(template: str, values: dict) -> str:
@@ -181,11 +183,11 @@ def main() -> None:
     index = fill((SITE / "index.template.html").read_text(encoding="utf-8"), values)
     (DOCS / "index.html").write_text(index, encoding="utf-8", newline="\n")
 
-    paper_html, desc = render_paper()
+    paper_html = render_paper()
     left = re.findall(r"\{\{\w+\}\}", paper_html)
     if left:
         raise SystemExit(f"paper/paper.md still has unfilled placeholders: {sorted(set(left))}")
-    values_paper = dict(values, paper_body=paper_html, paper_description=html.escape(desc[:300], quote=True))
+    values_paper = dict(values, paper_body=paper_html, paper_description=html.escape(PAPER_DESCRIPTION, quote=True))
     paper = fill((SITE / "paper.template.html").read_text(encoding="utf-8"), values_paper)
     (DOCS / "paper.html").write_text(paper, encoding="utf-8", newline="\n")
     print("site written to", DOCS)
