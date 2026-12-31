@@ -10,9 +10,9 @@ date: "23 December 2026"
 
 **Victor Odhiambo Adero** and **Happiness Atieno Otieno** · working paper, 23 December 2026
 
-[Preprint DOI 10.13140/RG.2.2.11250.13760](https://doi.org/10.13140/RG.2.2.11250.13760)
+[Preprint DOI 10.13140/RG.2.2.11250.13760](https://doi.org/10.13140/RG.2.2.11250.13760) · [Zenodo archive](https://zenodo.org/records/25577861)
 
-[Victor Odhiambo Adero](https://aderovick.github.io/portfolio/) · independent statistician, Nanyuki, Kenya
+[Victor Odhiambo Adero](https://aderovick.github.io/portfolio/) · independent statistician
 
 Code, data-generating process and every number in this paper: <https://github.com/AderoVick/panel-linkage-uncertainty>
 

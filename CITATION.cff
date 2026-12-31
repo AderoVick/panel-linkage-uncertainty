@@ -4,6 +4,7 @@ title: "When the best match is not unique: record-linkage ambiguity and labour-f
 authors:
   - family-names: Adero
     given-names: Victor Odhiambo
+    orcid: "https://orcid.org/0009-0004-9707-9954"
   - family-names: Otieno
     given-names: Happiness Atieno
 version: 1.0.0
@@ -17,6 +18,7 @@ preferred-citation:
   authors:
     - family-names: Adero
       given-names: Victor Odhiambo
+      orcid: "https://orcid.org/0009-0004-9707-9954"
     - family-names: Otieno
       given-names: Happiness Atieno
   year: 2026

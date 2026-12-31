@@ -26,7 +26,8 @@ METADATA = {
     "/Title": "When the best match is not unique: record-linkage ambiguity and "
               "labour-force gross flows in panel household surveys",
     "/Author": "Victor Odhiambo Adero and Happiness Atieno Otieno",
-    "/Subject": "Working paper, 23 December 2026",
+    "/Subject": "Working paper, 23 December 2026. DOI 10.13140/RG.2.2.11250.13760",
+    "/DOI": "10.13140/RG.2.2.11250.13760",
     "/Keywords": "record linkage; panel surveys; gross flows; assignment problem; "
                  "Bayesian data augmentation; multiple imputation; survey sampling",
 }

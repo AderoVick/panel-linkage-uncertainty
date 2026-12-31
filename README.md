@@ -7,13 +7,13 @@
 [![Text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-**Paper, figures and an interactive demo:** <https://aderovick.github.io/panel-linkage-uncertainty/> · [PDF](https://aderovick.github.io/panel-linkage-uncertainty/paper.pdf)
+[Read the paper](https://aderovick.github.io/panel-linkage-uncertainty/paper.html) · [Overview and interactive demo](https://aderovick.github.io/panel-linkage-uncertainty/) · [PDF](https://aderovick.github.io/panel-linkage-uncertainty/paper.pdf)
 
 **Victor Odhiambo Adero** and **Happiness Atieno Otieno** · working paper, 23 December 2026
 
-[Preprint DOI 10.13140/RG.2.2.11250.13760](https://doi.org/10.13140/RG.2.2.11250.13760)
+[Preprint DOI 10.13140/RG.2.2.11250.13760](https://doi.org/10.13140/RG.2.2.11250.13760) · [Zenodo archive](https://zenodo.org/records/25577861) · [Download BibTeX](https://aderovick.github.io/panel-linkage-uncertainty/citation.bib)
 
-[Victor Odhiambo Adero](https://aderovick.github.io/portfolio/) · independent statistician, Nanyuki, Kenya
+[Victor Odhiambo Adero](https://aderovick.github.io/portfolio/) · independent statistician
 
 ---
 
@@ -134,9 +134,9 @@ docs/                the built website served by GitHub Pages
   title        = {When the best match is not unique: record-linkage ambiguity and
                   labour-force gross flows in panel household surveys},
   year         = {2026},
-  doi          = {10.13140/RG.2.2.11250.13760},
   howpublished = {Working paper},
-  url          = {https://aderovick.github.io/panel-linkage-uncertainty/}
+  doi          = {10.13140/RG.2.2.11250.13760},
+  url          = {https://aderovick.github.io/panel-linkage-uncertainty/paper.html}
 }
 ```
 

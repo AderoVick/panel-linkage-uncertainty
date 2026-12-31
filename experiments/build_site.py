@@ -166,6 +166,7 @@ def main() -> None:
         "table_pue": results_table(summary, "p_UE"),
         "base_url": BASE_URL,
         "repo_url": REPO_URL,
+        "bibtex": html.escape((ROOT / "CITATION.bib").read_text(encoding="utf-8").strip()),
     }
     # Narrative fragments (site/fragments/*.html) may quote the numbers above.
     for frag in sorted((SITE / "fragments").glob("*.html")):
@@ -175,6 +176,7 @@ def main() -> None:
         shutil.rmtree(DOCS)
     (DOCS / "assets").mkdir(parents=True)
     shutil.copytree(ROOT / "figures", DOCS / "figures")
+    shutil.copyfile(ROOT / "CITATION.bib", DOCS / "citation.bib")
     for f in (SITE / "assets").iterdir():
         shutil.copy(f, DOCS / "assets" / f.name)
     (DOCS / "assets" / "model.json").write_text(json.dumps(model_json(), indent=1), encoding="utf-8")

@@ -3,6 +3,8 @@
   "summary": "Exact counting of optimal record links across survey waves and a joint Bayesian model that removes linkage bias from labour-force gross flows.",
   "category": "Research",
   "websiteUrl": "https://aderovick.github.io/panel-linkage-uncertainty/",
+  "paperUrl": "https://aderovick.github.io/panel-linkage-uncertainty/paper.html",
+  "paperDoi": "10.13140/RG.2.2.11250.13760",
   "appUrl": "",
   "status": "Working paper",
   "featured": true,

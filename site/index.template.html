@@ -41,8 +41,9 @@
           {"@type": "Person", "name": "Happiness Atieno Otieno"}
         ],
         "datePublished": "2026-12-23",
-        "identifier": "https://doi.org/10.13140/RG.2.2.11250.13760",
-        "url": "{{base_url}}",
+        "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.13140/RG.2.2.11250.13760", "url": "https://doi.org/10.13140/RG.2.2.11250.13760"},
+        "sameAs": "https://zenodo.org/records/25577861",
+        "url": "{{base_url}}paper.html",
         "image": "{{base_url}}figures/fig1_example_household.png",
         "keywords": ["record linkage", "panel surveys", "gross flows", "assignment problem", "Bayesian data augmentation", "multiple imputation"],
         "isBasedOn": {"@id": "{{base_url}}#code"},
@@ -77,7 +78,7 @@
   <header class="paper wrap">
     <div class="kicker">Working paper · December 2026</div>
     <h1>When the best match is not unique: record-linkage ambiguity and labour-force gross flows in panel household surveys</h1>
-    <div class="meta"><strong>Victor Odhiambo Adero</strong> and <strong>Happiness Atieno Otieno</strong><br><a href="https://aderovick.github.io/portfolio/">Victor Odhiambo Adero</a> · independent statistician, Nanyuki, Kenya</div>
+    <div class="meta"><strong>Victor Odhiambo Adero</strong> and <strong>Happiness Atieno Otieno</strong><br><a href="https://aderovick.github.io/portfolio/">Victor Odhiambo Adero</a> · independent statistician</div>
     <div class="actions">
       <a class="btn primary" href="paper.html">Read the paper</a>
       <a class="btn" href="paper.pdf">Download PDF</a>
@@ -168,16 +169,8 @@ pytest
 python experiments/run_study.py --reps {{reps}} --workers 8</code></pre>
 
     <h2>Cite</h2>
-    <p><a href="https://doi.org/10.13140/RG.2.2.11250.13760">Preprint DOI 10.13140/RG.2.2.11250.13760</a></p>
-<pre><code>@techreport{odhiambo2026linkage,
-  author      = {Adero, Victor Odhiambo and Otieno, Happiness Atieno},
-  title       = {When the best match is not unique: record-linkage ambiguity
-                 and labour-force gross flows in panel household surveys},
-  institution = {AderoVick working papers},
-  year        = {2026},
-  doi         = {10.13140/RG.2.2.11250.13760},
-  url         = {{{base_url}}}
-}</code></pre>
+    <p><a href="https://doi.org/10.13140/RG.2.2.11250.13760">Preprint DOI 10.13140/RG.2.2.11250.13760</a> · <a href="https://zenodo.org/records/25577861">Zenodo archive</a> · <a href="citation.bib" download>Download BibTeX</a></p>
+<pre><code>{{bibtex}}</code></pre>
   </section>
 </main>
 
